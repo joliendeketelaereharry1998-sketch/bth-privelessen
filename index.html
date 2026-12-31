@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17171a">
+  <meta name="description" content="Open het privélessenportaal van Boxing Team Houtland.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BTH Privélessen">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+  <title>BTH Privélessen</title>
+  <style>
+    :root{color-scheme:light;--red:#a82128;--dark:#17171a;--line:#e4e0df;--muted:#646267}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f3f2;color:#1b1b1e;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
+    main{max-width:440px;width:100%;margin:auto}
+    .card{background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 12px 40px #2720230e}
+    .hero{background:var(--dark);padding:30px 24px 25px;color:white;text-align:center;border-bottom:5px solid var(--red)}
+    .icon{display:block;width:132px;height:132px;border-radius:24px;margin:0 auto 18px;box-shadow:0 4px 16px #0005}
+    h1{font-size:clamp(25px,6.2vw,32px);line-height:1.15;margin:0;letter-spacing:-.7px}
+    .hero p{margin:6px 0 0;color:#d4d1d2;font-size:14px}
+    .body{padding:24px}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;font-size:16px;font-weight:750;border:1px solid transparent;border-radius:12px;padding:13px 15px;text-align:center;text-decoration:none;cursor:pointer;background:var(--red);color:white;line-height:1.35}
+    .btn:hover{background:#891c23}
+    .btn.secondary{border-color:var(--line);background:white;color:var(--dark);margin-top:11px}
+    .btn.secondary:hover{background:#f4f3f2}
+    .btn:focus-visible,summary:focus-visible{outline:3px solid #e8979a;outline-offset:3px}
+    [hidden]{display:none!important}
+    details{border:1px solid var(--line);border-radius:12px;margin-top:18px;padding:0 14px}
+    summary{padding:14px 0;font-weight:700;cursor:pointer}
+    .instructions{font-size:14px;color:#444;padding:0 0 14px}
+    .instructions h2{font-size:15px;margin:14px 0 4px}
+    .instructions h2:first-child{margin-top:0}
+    .instructions p{margin:0 0 10px}
+    .instructions p:last-child{margin-bottom:0}
+    .status{font-size:14px;color:var(--muted);margin:14px 0 0;text-align:center}
+    footer{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 0}
+    @media(max-width:360px){body{padding:13px}.body{padding:18px}.hero{padding:24px 18px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <header class="hero">
+        <img class="icon" src="./icon-192.png" width="132" height="132" alt="BTH Privélessen">
+        <h1>BTH Privélessen</h1>
+        <p>Boxing Team Houtland</p>
+      </header>
+      <section class="body">
+        <a class="btn" id="openPortal" href="https://script.google.com/macros/s/AKfycbw4-zQ6gB_b1ehj0TCwlhhEnZa2eB2G4NSvAOx8nat6eIl5KfZ2FumEOcxFsH_7e9IGwQ/exec">Open het privélessenportaal <span aria-hidden="true">→</span></a>
+        <button type="button" class="btn secondary" id="install" hidden>App op beginscherm installeren</button>
+        <details id="instructions">
+          <summary>App op je beginscherm zetten</summary>
+          <div class="instructions">
+            <h2>iPhone / iPad</h2>
+            <p>Open deze pagina in Safari. Tik op Deel, kies <strong>Zet op beginscherm</strong>, schakel indien getoond <strong>Open als webapp</strong> in en tik op Voeg toe.</p>
+            <h2>Android</h2>
+            <p>Open deze pagina in Chrome. Tik op de drie puntjes en kies <strong>Installeren</strong> of <strong>Toevoegen aan startscherm</strong>.</p>
+            <p>Installeer vanaf deze pagina, niet vanaf het reservatieportaal, om het juiste BTH-icoon te krijgen.</p>
+          </div>
+        </details>
+        <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+      </section>
+    </div>
+    <footer>Boxing Team Houtland · Privélessen &amp; groepsinitiatie</footer>
+  </main>
+  <script>
+    (() => {
+      'use strict';
+      const portal = document.getElementById('openPortal').href;
+      const installButton = document.getElementById('install');
+      const instructions = document.getElementById('instructions');
+      const status = document.getElementById('status');
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const installedLaunch = standalone || new URLSearchParams(location.search).get('launch') === '1';
+      let installPrompt = null;
+      const showStatus = (message) => { status.textContent = message; status.hidden = !message; };
+      // The public GitHub page stays visible for installation. Only installed launches open the live portal automatically.
+      if (installedLaunch) {
+        instructions.hidden = true;
+        if (navigator.onLine === false) {
+          showStatus('Geen internetverbinding. Verbind opnieuw en tik op Open het privélessenportaal.');
+        } else {
+          showStatus('Het privélessenportaal wordt geopend…');
+          // If the device blocks automatic navigation, the normal button remains available.
+          window.setTimeout(() => { window.location.replace(portal); }, 250);
+        }
+      } else {
+        window.addEventListener('beforeinstallprompt', (event) => {
+          event.preventDefault();
+          installPrompt = event;
+          installButton.hidden = false;
+        });
+        installButton.addEventListener('click', async () => {
+          if (!installPrompt) { instructions.open = true; return; }
+          try {
+            await installPrompt.prompt();
+            const result = await installPrompt.userChoice;
+            if (result.outcome === 'accepted') showStatus('Open voortaan BTH Privélessen via het nieuwe beginschermicoon.');
+          } catch (_) {
+            instructions.open = true;
+          } finally {
+            installPrompt = null;
+            installButton.hidden = true;
+          }
+        });
+        window.addEventListener('appinstalled', () => {
+          installPrompt = null;
+          installButton.hidden = true;
+          showStatus('De app is toegevoegd aan je beginscherm.');
+        });
+      }
+      // Only this launcher is cached. All login and booking traffic stays on the existing Google Apps Script portal.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(registration => registration.update().catch(() => {}))
+          .catch(() => { /* The direct portal link remains functional without a service worker. */ });
+      }
+    })();
+  </script>
+</body>
+</html>
